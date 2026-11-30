@@ -17,6 +17,19 @@ class TestModelsGeojson(TestCase):
         )
         self.client.force_authenticate(self.user)
 
+    def test_coords_property(self):
+        multi_point = MultiPoint()
+        for coordinates, expected in [
+            ("(0,0),(0,1)", [(0, 0), (0, 1)]),
+            ("0,0", [(0, 0)]),
+            ("0,0,0,0", [(0, 0, 0, 0)]),
+            ("0", [(0,)]),
+            ("", []),
+            (None, []),
+        ]:
+            multi_point.coordinates = coordinates
+            self.assertEqual(multi_point.coords, expected)
+
     def test_geometry_generic_fk_geofeature(self):
         # Feature has a key "geometry" which can be any kind of geometry
         polygon = Polygon.objects.create()

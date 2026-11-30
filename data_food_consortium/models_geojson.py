@@ -101,10 +101,6 @@ class LineString(AbstractDFCModel):
     def __str__(self):
         return self.coordinates
 
-    @property
-    def coords(self):
-        return self.coordinates.split(",")
-
 
 class MultiPoint(AbstractDFCModel):
     features = GenericRelation(GeoFeature)
@@ -131,7 +127,14 @@ class MultiPoint(AbstractDFCModel):
 
     @property
     def coords(self):
-        return self.coordinates.split(",")
+        return (
+            [
+                tuple(map(int, pair.strip("()").split(",")))
+                for pair in self.coordinates.split("),(")
+            ]
+            if self.coordinates is not None and self.coordinates.strip()
+            else []
+        )
 
 
 class MultiLineString(AbstractDFCModel):
@@ -145,11 +148,7 @@ class MultiLineString(AbstractDFCModel):
         nested_fields = ["coordinates"]
 
     def __str__(self):
-        return ", ".join(self.coords)
-
-    @property
-    def coords(self):
-        return self.coordinates.values_list("coordinates", flat=True)
+        return self.urlid
 
 
 class Polygon(AbstractDFCModel):
@@ -172,11 +171,7 @@ class Polygon(AbstractDFCModel):
         nested_fields = ["coordinates"]
 
     def __str__(self):
-        return ", ".join(self.coords)
-
-    @property
-    def coords(self):
-        return self.coordinates.values_list("coordinates", flat=True)
+        return self.urlid
 
 
 class MultiPolygon(AbstractDFCModel):
