@@ -21,6 +21,7 @@ class TestModelsGeojson(TestCase):
         multi_point = MultiPoint()
         for coordinates, expected in [
             ("(0,0),(0,1)", [(0, 0), (0, 1)]),
+            ("(10.1,10.2),(100.1,100.2)", [(10.1, 10.2), (100.1, 100.2)]),
             ("0,0", [(0, 0)]),
             ("0,0,0,0", [(0, 0, 0, 0)]),
             ("0", [(0,)]),

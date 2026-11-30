@@ -15,7 +15,7 @@ GeoJSON format is documented in RFC 7946
 
 
 def format_coords_as_tuple(coords_string: str):
-    return tuple(map(int, coords_string.strip("()").split(",")))
+    return tuple(map(float, coords_string.strip("()").split(",")))
 
 
 class GeoFeatureCollection(AbstractDFCModel):
