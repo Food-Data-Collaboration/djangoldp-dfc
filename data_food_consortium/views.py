@@ -16,6 +16,7 @@ from data_food_consortium.forms import OrganizationImportForm
 from data_food_consortium.proxy.errors import ResourceAnnexationError
 from data_food_consortium.proxy.keycloak import KeycloakResourceServerAuthentication
 from data_food_consortium.proxy.webhook import WebhookEventType, WebhookProcessor
+from data_food_consortium.serializers import OrganizationSerializer
 
 logger = logging.getLogger("djangoldp")
 
@@ -123,6 +124,7 @@ class OrganizationViewset(OpenWorldLDPViewSet):
         DFCGrantedPermissionsFilterBackend,
         SearchByQueryParamFilterBackend,
     ]
+    serializer_class = OrganizationSerializer
 
 
 class PersonViewset(OpenWorldLDPViewSet):
