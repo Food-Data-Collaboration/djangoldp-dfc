@@ -1,6 +1,11 @@
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
 from django.template.defaultfilters import striptags
 from djangoldp_open_world_model.serializers import OpenWorldLDPSerializer
 from rest_framework import fields, serializers
+
+from data_food_consortium.models import PhysicalPlace
+from data_food_consortium.models_geojson import GeoFeature, Point
 
 
 class StrippedHTMLCharField(fields.CharField):
@@ -19,6 +24,41 @@ class OrganizationSerializer(LDPSerializerDFC):
     long_description = StrippedHTMLCharField(
         allow_blank=True, allow_null=True, required=False
     )
+    distribution_points = serializers.SerializerMethodField()
+
+    def serialize_additional_fields(self, obj, data):
+        data = super().serialize_additional_fields(obj, data)
+        data["distribution_points"] = self.get_distribution_points(obj)
+        return data
+
+    def get_distribution_points(self, obj):
+        """
+        A list of geojson:Point members from the template sale sessions linked to this organisation (via Feature)
+        """
+        point_ct = ContentType.objects.get(
+            app_label="data_food_consortium", model="point"
+        )
+
+        # Distinct physical places from all the Organization's TemplateSaleSessions.
+        distinct_physical_places = PhysicalPlace.objects.filter(
+            id__in=obj.template_sale_sessions.values("hosted_at").distinct()
+        )
+        # All Features of type Point defining those Physical Places.
+        points_ids = (
+            GeoFeature.objects.filter(
+                Q(
+                    id__in=distinct_physical_places.values(
+                        "has_geojson_feature"
+                    ).distinct()
+                )
+                & Q(content_type=point_ct)
+            )
+            .values("object_id")
+            .distinct()
+        )
+        return Point.objects.filter(id__in=points_ids).values_list(
+            "coordinates", flat=True
+        )
 
 
 class ProductSerializer(LDPSerializerDFC):
