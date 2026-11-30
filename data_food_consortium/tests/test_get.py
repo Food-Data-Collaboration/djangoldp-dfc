@@ -4,7 +4,7 @@ from djangoldp.models import Model
 from rest_framework.test import APIClient
 
 from data_food_consortium.models import Organization
-from data_food_consortium.models_geojson import GeoFeature, Point
+from data_food_consortium.models_geojson import GeoFeature, MultiPoint, Point, Polygon
 from data_food_consortium.tests.factories import TemplateSaleSessionFactory
 
 
@@ -35,3 +35,23 @@ class TestGet(TestCase):
         self.assertEqual(len(response.data["ldp:contains"]), 1)
         org = response.data["ldp:contains"][0]
         self.assertEqual(org["distribution_points"], [point.coordinates])
+
+    def test_get_organization_total_delivery_area(self):
+        polygon = Polygon.objects.create()
+        multi_point = MultiPoint.objects.create(
+            coordinates="(0,0),(0,1),(1,1),(1,0)", polygon=polygon
+        )
+        feature = GeoFeature.objects.create(geometry=polygon)
+
+        template_sale_session = TemplateSaleSessionFactory()
+        physical_place = template_sale_session.hosted_at
+        physical_place.has_geojson_feature = feature
+        physical_place.save()
+
+        response = self.client.get(
+            Model.resource(Organization), content_type="application/ld+json"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["ldp:contains"]), 1)
+        org = response.data["ldp:contains"][0]
+        self.assertEqual(org["total_delivery_area"], [multi_point.coords])
