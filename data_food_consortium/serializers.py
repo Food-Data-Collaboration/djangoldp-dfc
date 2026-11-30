@@ -4,7 +4,7 @@ from django.template.defaultfilters import striptags
 from djangoldp_open_world_model.serializers import OpenWorldLDPSerializer
 from rest_framework import fields, serializers
 
-from data_food_consortium.models import PhysicalPlace
+from data_food_consortium.models import Organization, PhysicalPlace
 from data_food_consortium.models_geojson import GeoFeature, Point
 
 
@@ -28,7 +28,8 @@ class OrganizationSerializer(LDPSerializerDFC):
 
     def serialize_additional_fields(self, obj, data):
         data = super().serialize_additional_fields(obj, data)
-        data["distribution_points"] = self.get_distribution_points(obj)
+        if isinstance(obj, Organization):
+            data["distribution_points"] = self.get_distribution_points(obj)
         return data
 
     def get_distribution_points(self, obj):
