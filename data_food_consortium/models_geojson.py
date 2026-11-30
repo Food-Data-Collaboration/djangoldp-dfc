@@ -1,3 +1,4 @@
+from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import Q
@@ -55,8 +56,6 @@ class GeoFeature(AbstractDFCModel):
     geometry = GenericForeignKey(
         "content_type", "object_id", rdf_type="geojson:geometry"
     )
-    # NOTE: in future, we could add GenericRelation to geometry concrete types, to access the reverse of geometry
-    #   https://docs.djangoproject.com/en/6.1/ref/contrib/contenttypes/#django.contrib.contenttypes.fields.GenericRelation
 
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "geojson:Feature"
@@ -67,6 +66,7 @@ class GeoFeature(AbstractDFCModel):
 
 
 class Point(AbstractDFCModel):
+    features = GenericRelation(GeoFeature)
     coordinates = fields.TextField(
         rdf_type="geojson:coordinates", help_text="A single position (RFC 7946)"
     )
@@ -80,6 +80,7 @@ class Point(AbstractDFCModel):
 
 
 class LineString(AbstractDFCModel):
+    features = GenericRelation(GeoFeature)
     coordinates = fields.TextField(
         rdf_type="geojson:coordinates",
         help_text="An array of two or more positions (RFC 7946). Stored as a comma separated string",
@@ -106,6 +107,7 @@ class LineString(AbstractDFCModel):
 
 
 class MultiPoint(AbstractDFCModel):
+    features = GenericRelation(GeoFeature)
     coordinates = fields.TextField(
         rdf_type="geojson:coordinates",
         help_text="An array of positions (RFC 7946). Stored as a comma separated string",
@@ -135,6 +137,8 @@ class MultiPoint(AbstractDFCModel):
 class MultiLineString(AbstractDFCModel):
     """coordinates member is an array of LineString coordinate arrays (RFC 7946)"""
 
+    features = GenericRelation(GeoFeature)
+
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "geojson:MultiLineString"
         serializer_fields = ["@id", "proxy_of", "data_server_source", "coordinates"]
@@ -150,6 +154,8 @@ class MultiLineString(AbstractDFCModel):
 
 class Polygon(AbstractDFCModel):
     """Coordinates is an array of linear ring coordinate arrays (RFC 7946)."""
+
+    features = GenericRelation(GeoFeature)
 
     multi_polygon = fields.ForeignKey(
         "MultiPolygon",
@@ -174,6 +180,8 @@ class Polygon(AbstractDFCModel):
 
 
 class MultiPolygon(AbstractDFCModel):
+    features = GenericRelation(GeoFeature)
+
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "geojson:MultiPolygon"
         serializer_fields = ["@id", "proxy_of", "data_server_source", "coordinates"]
