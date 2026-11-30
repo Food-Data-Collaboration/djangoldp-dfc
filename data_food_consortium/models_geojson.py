@@ -14,6 +14,10 @@ GeoJSON format is documented in RFC 7946
 """
 
 
+def format_coords_as_tuple(coords_string: str):
+    return tuple(map(int, coords_string.strip("()").split(",")))
+
+
 class GeoFeatureCollection(AbstractDFCModel):
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "geojson:FeatureCollection"
@@ -78,6 +82,10 @@ class Point(AbstractDFCModel):
     def __str__(self):
         return self.coordinates
 
+    @property
+    def coords(self):
+        return format_coords_as_tuple(self.coordinates)
+
 
 class LineString(AbstractDFCModel):
     features = GenericRelation(GeoFeature)
@@ -128,10 +136,7 @@ class MultiPoint(AbstractDFCModel):
     @property
     def coords(self):
         return (
-            [
-                tuple(map(int, pair.strip("()").split(",")))
-                for pair in self.coordinates.split("),(")
-            ]
+            [format_coords_as_tuple(coords) for coords in self.coordinates.split("),(")]
             if self.coordinates is not None and self.coordinates.strip()
             else []
         )

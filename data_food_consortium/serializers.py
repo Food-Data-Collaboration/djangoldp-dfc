@@ -58,11 +58,7 @@ class OrganizationSerializer(LDPSerializerDFC):
             .distinct()
         )
 
-        return list(
-            Point.objects.filter(id__in=points_ids).values_list(
-                "coordinates", flat=True
-            )
-        )
+        return [p.coords for p in Point.objects.filter(id__in=points_ids)]
 
     def get_total_delivery_area(self, obj):
         """

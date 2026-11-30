@@ -34,7 +34,7 @@ class TestGet(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["ldp:contains"]), 1)
         org = response.data["ldp:contains"][0]
-        self.assertEqual(org["distribution_points"], [point.coordinates])
+        self.assertEqual(org["distribution_points"], [point.coords])
 
     def test_get_organization_total_delivery_area(self):
         polygon = Polygon.objects.create()
