@@ -27,7 +27,9 @@ class GeoFeatureCollection(AbstractDFCModel):
         dfc_write_scope = PermissioningScope.WRITE_ENTERPRISE
 
     def __str__(self):
-        return ",".join(self.features.values_list("id", flat=True))
+        return ",".join(
+            [str(feat) for feat in self.features.values_list("id", flat=True)]
+        )
 
 
 class GeoFeature(AbstractDFCModel):
@@ -66,7 +68,7 @@ class GeoFeature(AbstractDFCModel):
         serializer_fields = ["@id", "proxy_of", "data_server_source", "geometry"]
 
     def __str__(self):
-        return self.urlid
+        return str(self.urlid)
 
 
 class Point(AbstractDFCModel):
@@ -80,7 +82,7 @@ class Point(AbstractDFCModel):
         serializer_fields = ["coordinates"]
 
     def __str__(self):
-        return self.coordinates
+        return str(self.coordinates)
 
     @property
     def coords(self):
@@ -107,7 +109,7 @@ class LineString(AbstractDFCModel):
         serializer_fields = ["@id", "proxy_of", "data_server_source", "coordinates"]
 
     def __str__(self):
-        return self.coordinates
+        return str(self.coordinates)
 
 
 class MultiPoint(AbstractDFCModel):
@@ -131,7 +133,7 @@ class MultiPoint(AbstractDFCModel):
         serializer_fields = ["@id", "proxy_of", "data_server_source", "coordinates"]
 
     def __str__(self):
-        return self.coordinates
+        return str(self.coordinates)
 
     @property
     def coords(self):
@@ -153,7 +155,7 @@ class MultiLineString(AbstractDFCModel):
         nested_fields = ["coordinates"]
 
     def __str__(self):
-        return self.urlid
+        return str(self.urlid)
 
 
 class Polygon(AbstractDFCModel):
@@ -176,7 +178,7 @@ class Polygon(AbstractDFCModel):
         nested_fields = ["coordinates"]
 
     def __str__(self):
-        return self.urlid
+        return str(self.urlid)
 
 
 class MultiPolygon(AbstractDFCModel):
@@ -188,7 +190,9 @@ class MultiPolygon(AbstractDFCModel):
         nested_fields = ["coordinates"]
 
     def __str__(self):
-        return ", ".join(self.coordinates.values_list("id", flat=True))
+        return ", ".join(
+            [str(coord) for coord in self.coordinates.values_list("id", flat=True)]
+        )
 
 
 """
