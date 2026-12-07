@@ -4,7 +4,12 @@ from django_tagulous.admin import TaggedBaseModelAdminMixin
 from djangoldp.admin import CSVExportAdminMixin
 from guardian.admin import GuardedModelAdmin
 
-from data_food_consortium import models, models_common, models_permissioning
+from data_food_consortium import (
+    models,
+    models_common,
+    models_geojson,
+    models_permissioning,
+)
 from data_food_consortium.enums import ResourceImportSource, WebhookEventSource
 from data_food_consortium.proxy.resource import ProxyRefreshParser
 from data_food_consortium.proxy.webhook import WebhookProcessor
@@ -214,6 +219,46 @@ class ShippingOptionAdmin(DFCAdmin):
     list_display = ["urlid", "sale_session", "has_type"]
     list_filter = ["has_type"]
     raw_id_fields = ["sale_session", "picked_up_at", "delivers_at"]
+
+
+@admin.register(models_geojson.GeoFeatureCollection)
+class GeoFeatureCollectionAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.GeoFeature)
+class GeoFeatureAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.Point)
+class PointAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.LineString)
+class LineStringAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.MultiPoint)
+class MultiPointAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.MultiLineString)
+class MultiLineStringAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.Polygon)
+class PolygonAdmin(DFCAdmin):
+    pass
+
+
+@admin.register(models_geojson.MultiPolygon)
+class MultiPolygonAdmin(DFCAdmin):
+    pass
 
 
 @admin.register(models_permissioning.AssignedScope)
