@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
@@ -15,7 +17,12 @@ GeoJSON format is documented in RFC 7946
 
 
 def format_coords_as_tuple(coords_string: str):
+    coords_string = format_coords(coords_string)
     return tuple(map(float, coords_string.strip("()").split(",")))
+
+
+def format_coords(coords_string: str):
+    return re.sub(r"\s+", "", coords_string).replace("[", "(").replace("]", ")")
 
 
 class GeoFeatureCollection(AbstractDFCModel):
@@ -88,6 +95,10 @@ class Point(AbstractDFCModel):
     def coords(self):
         return format_coords_as_tuple(self.coordinates)
 
+    def save(self, *args, **kwargs):
+        self.coordinates = format_coords(self.coordinates)
+        return super().save(*args, **kwargs)
+
 
 class LineString(AbstractDFCModel):
     features = GenericRelation(GeoFeature)
@@ -134,6 +145,10 @@ class MultiPoint(AbstractDFCModel):
 
     def __str__(self):
         return str(self.coordinates)
+
+    def save(self, *args, **kwargs):
+        self.coordinates = format_coords(self.coordinates)
+        return super().save(*args, **kwargs)
 
     @property
     def coords(self):
