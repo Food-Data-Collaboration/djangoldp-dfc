@@ -27,16 +27,7 @@ urlpatterns = [
     path(
         "organizations/",
         OrganizationViewset.urls(
-            model=Organization,
-            nested_fields=[
-                "supplied_products",
-                "social_medias",
-                "catalog_items",
-                "services",
-                "coordinations",
-                "shipping_options",
-                "template_sale_sessions",
-            ],
+            model=Organization, nested_fields=Organization._meta.nested_fields
         ),
         name="organizations_view",
     ),
