@@ -117,7 +117,7 @@ class LineString(AbstractDFCModel):
 
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "geojson:LineString"
-        serializer_fields = ["@id", "proxy_of", "data_server_source", "coordinates"]
+        serializer_fields = ["@id", "proxy_of", "data_server_source"]
 
     def __str__(self):
         return str(self.coordinates)
@@ -141,7 +141,7 @@ class MultiPoint(AbstractDFCModel):
 
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "geojson:MultiPoint"
-        serializer_fields = ["@id", "proxy_of", "data_server_source", "coordinates"]
+        serializer_fields = ["@id", "proxy_of", "data_server_source"]
 
     def __str__(self):
         return str(self.coordinates)

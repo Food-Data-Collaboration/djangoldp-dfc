@@ -2,6 +2,7 @@ from django.urls import path
 from django.views.generic.base import RedirectView
 
 from .models import Organization, Person, SuppliedProduct
+from .models_geojson import MultiPoint, Point
 from .views import (
     CacheWebhookView,
     OrganizationImportView,
@@ -10,6 +11,7 @@ from .views import (
     ProxyWebIDView,
     SuppliedProductViewset,
 )
+from .views_geojson import PointViewset
 
 urlpatterns = [
     path("profile", ProxyWebIDView.as_view()),
@@ -37,4 +39,10 @@ urlpatterns = [
         "supplied_products/",
         SuppliedProductViewset.urls(model=SuppliedProduct),
     ),
+    path(
+        "multipoints/",
+        PointViewset.urls(model=MultiPoint),
+        name="geojson_multipoints_view",
+    ),
+    path("points/", PointViewset.urls(model=Point), name="geojson_points_view"),
 ]
