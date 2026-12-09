@@ -50,6 +50,22 @@ class WebhookEventSource(models.TextChoices):
     DATASERVER = ("dataserver", "Received from dataserver")
 
 
+class SalesChannel(models.TextChoices):
+    """
+    A taxonomy specific to Síol Data, not currently part of the core DFC spec.
+    """
+
+    ONLINE = ("online", "Online")
+    EMAIL = ("email", "Email")
+    PHONE = ("phone", "Phone")
+    STORE_OR_COLLECTION = ("store_or_collection", "Store or collection")
+    SUBSCRIPTION = ("subscription", "Subscription")
+    MARKET = ("market", "Market")
+    STOCKISTS = ("stockists", "Stockists")
+    COLLECTION_POINT = ("collection_point", "Collection point")
+    DELIVERY = ("delivery", "Delivery")
+
+
 class ProductType(models.TextChoices):
     ALCOHOLIC_BEVERAGE = (
         "https://w3id.org/dfc/taxonomies/productTypes.rdf#alcoholic-beverage",

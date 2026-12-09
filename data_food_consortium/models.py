@@ -9,6 +9,7 @@ from data_food_consortium.enums import (
     ProductType,
     ResourceImportFailure,
     ResourceImportSource,
+    SalesChannel,
     ShippingOptionType,
     WebhookEventSource,
 )
@@ -992,6 +993,14 @@ class SaleSession(AbstractDFCModel):
     quantity = fields.FloatField(blank=True, null=True, rdf_type="dfc-b:quantity")
     start_date = fields.DateTimeField(rdf_type="dfc-b:startDate", blank=True, null=True)
     end_date = fields.DateTimeField(rdf_type="dfc-b:endDate", blank=True, null=True)
+    sales_channel = fields.CharField(
+        rdf_type="siol:salesChannel",
+        verbose_name="Sales Channel",
+        choices=SalesChannel.choices,
+        blank=True,
+        null=True,
+        max_length=255,
+    )
 
     class Meta(AbstractDFCModel.Meta):
         rdf_type = "dfc-b:SaleSession"
