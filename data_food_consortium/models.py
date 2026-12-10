@@ -162,11 +162,19 @@ class Organization(AbstractAgent):
     org_categories = fields.ManyToManyField(
         "OrganizationCategory", blank=True, related_name="organizations"
     )
+    photo = fields.ManyToManyField(
+        "ImageUrl",
+        rdf_type="vcard:hasPhoto",
+        other_rdf_types=["vcard:photo", "foaf:img", "foaf:depiction"],
+        null=True,
+        blank=True,
+        related_name="organization_images",
+    )
 
     class Meta(AbstractAgent.Meta):
         rdf_type = "dfc-b:Organization"
         other_rdf_types = ["dfc-b:Enterprise"]
-        depth = 0
+        depth = 1
         serializer_fields = [
             "@id",
             "proxy_of",
@@ -195,6 +203,7 @@ class Organization(AbstractAgent):
             "shipping_options",
             "template_sale_sessions",
             "certifications",
+            "photo",
         ]
         nested_fields = [
             "addresses",
@@ -261,6 +270,19 @@ class OrganizationAddress(AbstractAddress):
 
     def __str__(self):
         return f"{self.address_of} address"
+
+
+class ImageUrl(AbstractDFCModel):
+    url = fields.TextField()
+
+    class Meta(AbstractDFCModel.Meta):
+        rdf_type = "foaf:Image"
+        serializer_fields = ["url"]
+        dfc_read_scope = PermissioningScope.READ_ENTERPRISE
+        dfc_write_scope = PermissioningScope.WRITE_ENTERPRISE
+
+    def __str__(self):
+        return self.url
 
 
 class SocialMedia(AbstractDFCModel):
